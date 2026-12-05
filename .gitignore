@@ -1,0 +1,24 @@
+# Course documents (submitted separately in the ZIP, not code)
+*.pdf
+*.docx
+*.drawio
+
+# Claude Code context file (mentions homelab hostnames/IPs)
+CLAUDE.md
+
+# SQLite database: rebuild it with `python init_db.py`
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

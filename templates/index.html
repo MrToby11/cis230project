@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}EduConnect — Test Page{% endblock %}
+{% block content %}
+<h1>EduConnect test page</h1>
+<p>If you can read this, Flask is serving pages. The checks below confirm the database connection.</p>
+
+<section class="card">
+  <h2>System status</h2>
+  <ul class="status">
+    <li><span class="ok">✔</span> Flask is running</li>
+    {% if status.ok %}
+      <li><span class="ok">✔</span> Connected to SQLite at <code>{{ status.db_path }}</code></li>
+      <li>
+        {% if status.fk %}<span class="ok">✔</span> Foreign key enforcement is on
+        {% else %}<span class="bad">✘</span> Foreign key enforcement is OFF{% endif %}
+      </li>
+    {% else %}
+      <li><span class="bad">✘</span> {{ status.error }}</li>
+    {% endif %}
+  </ul>
+</section>
+
+{% if status.ok %}
+<section class="card">
+  <h2>Row counts</h2>
+  <table>
+    <thead><tr><th>Table</th><th>Rows</th></tr></thead>
+    <tbody>
+      {% for table, count in status.counts %}
+      <tr><td>{{ table }}</td><td>{{ count }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Sessions (5-table join)</h2>
+  {% if sessions %}
+  <table>
+    <thead>
+      <tr><th>#</th><th>Date</th><th>Time</th><th>Student</th><th>Tutor</th>
+          <th>Subject</th><th>Type</th><th>Location</th><th>Payment</th></tr>
+    </thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td>{{ s.session_id }}</td>
+        <td>{{ s.date }}</td>
+        <td>{{ s.start_time }}–{{ s.end_time }}</td>
+        <td>{{ s.student_name }}</td>
+        <td>{{ s.tutor_name }}</td>
+        <td>{{ s.subject_name }} {{ s.grade_level }}</td>
+        <td>{{ s.session_type }}</td>
+        <td>{{ s.location }}</td>
+        <td>{{ s.payment_status or "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No sessions yet.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
