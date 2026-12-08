@@ -6,7 +6,7 @@ import sqlite3
 from flask import g
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("EDUCONNECT_DB", os.path.join(BASE_DIR, "instance", "educonnect.db"))
+DB_PATH = os.environ.get("COMP230PROJECT_DB", os.path.join(BASE_DIR, "instance", "comp230project.db"))
 
 
 def get_db():

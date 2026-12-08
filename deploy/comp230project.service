@@ -1,0 +1,23 @@
+# systemd unit for the EduConnect app on the Debian LXC.
+# Assumes the repo is cloned to /opt/comp230project, owned by the `comp230project` user,
+# with a venv at /opt/comp230project/.venv. Adjust User/paths to match your setup.
+#
+#   sudo cp deploy/comp230project.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now comp230project
+
+[Unit]
+Description=EduConnect Flask app (Gunicorn)
+After=network.target
+
+[Service]
+User=comp230project
+Group=comp230project
+WorkingDirectory=/opt/comp230project
+ExecStart=/opt/comp230project/.venv/bin/gunicorn -w 2 -b 0.0.0.0:8000 app:app
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
