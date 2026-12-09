@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if subject else 'Add' }} subject — EduConnect{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' ~ subject.subject_name ~ ' ' ~ subject.grade_level if subject else 'Add a subject' }}</h1>
+
+<form method="post" class="card form">
+  <label>Subject name
+    <input name="subject_name" value="{{ form.get('subject_name', '') }}" required maxlength="100" placeholder="Mathematics">
+  </label>
+  <label>Grade level
+    <select name="grade_level" required>
+      <option value="">Choose…</option>
+      {% for g in range(0, 13) %}
+      <option value="{{ g }}" {{ 'selected' if form.get('grade_level', '')|string == g|string }}>{{ 'Kindergarten' if g == 0 else 'Grade ' ~ g }}</option>
+      {% endfor %}
+    </select>
+    {% if subject %}<span class="hint">Students can only book a subject at their own grade level.</span>{% endif %}
+  </label>
+  <p>
+    <button type="submit" class="btn">{{ 'Save changes' if subject else 'Add subject' }}</button>
+    <a href="{{ url_for('subjects.list_subjects') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

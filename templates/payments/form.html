@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit payment' if payment else 'Record a payment' }} — EduConnect{% endblock %}
+{% block content %}
+<h1>{{ 'Edit payment #' ~ payment.payment_id if payment else 'Record a payment' }}</h1>
+
+{% if payment %}
+<p>For session #{{ payment.session_id }} on {{ payment.session_date }}
+   ({{ payment.start_time|hm }}–{{ payment.end_time|hm }}):
+   <a href="{{ url_for('students.detail', student_id=payment.student_id) }}">{{ payment.student_name }}</a>
+   with {{ payment.tutor_name }}. At the tutor's current rate this session would cost ${{ due|money }}.</p>
+{% endif %}
+
+{% if payment or sessions %}
+<form method="post" class="card form">
+  {% if not payment %}
+  <label>Session
+    <span class="hint">Only sessions without a payment are listed.</span>
+    <select name="session_id" required>
+      <option value="">Choose…</option>
+      {% for s in sessions %}
+      <option value="{{ s.session_id }}" {{ 'selected' if form.get('session_id', '')|string == s.session_id|string }}>
+        #{{ s.session_id }} · {{ s.date }} {{ s.start_time|hm }}–{{ s.end_time|hm }} · {{ s.student_name }} with {{ s.tutor_name }} · due ${{ s.amount_due|money }}
+      </option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label>Amount ($)
+    {% if not payment %}<span class="hint">Leave blank to charge the amount due shown for the session (tutor's hourly rate × session length).</span>{% endif %}
+    <input type="number" name="amount" value="{{ form.get('amount', '') }}" min="0.01" step="0.01" {{ 'required' if payment }}>
+  </label>
+  <label>Status
+    <select name="payment_status" required>
+      {% for s in statuses %}
+      <option value="{{ s }}" {{ 'selected' if form.get('payment_status', '') == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Payment date
+    <span class="hint">Required when Paid; ignored when Pending.</span>
+    <input type="date" name="payment_date" value="{{ form.get('payment_date') or '' }}">
+  </label>
+  <label>Payment method
+    <span class="hint">Required when Paid; ignored when Pending.</span>
+    <select name="payment_type">
+      <option value="">—</option>
+      {% for t in types %}
+      <option value="{{ t }}" {{ 'selected' if form.get('payment_type', '') == t }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <p>
+    <button type="submit" class="btn">{{ 'Save changes' if payment else 'Record payment' }}</button>
+    <a href="{{ url_for('payments.list_payments') }}">Cancel</a>
+  </p>
+</form>
+{% else %}
+<section class="card">
+  <p>Every session already has a payment recorded. <a href="{{ url_for('sessions.new') }}">Book a session</a> first.</p>
+</section>
+{% endif %}
+{% endblock %}

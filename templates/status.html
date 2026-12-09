@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}System status — EduConnect{% endblock %}
+{% block content %}
+<h1>System status</h1>
+<p>Diagnostics for testing: confirms Flask is serving pages and the database connection works.</p>
+
+<section class="card">
+  <h2>Checks</h2>
+  <ul class="status">
+    <li><span class="ok">✔</span> Flask is running</li>
+    {% if status.ok %}
+      <li><span class="ok">✔</span> Connected to SQLite at <code>{{ status.db_path }}</code></li>
+      <li>
+        {% if status.fk %}<span class="ok">✔</span> Foreign key enforcement is on
+        {% else %}<span class="bad">✘</span> Foreign key enforcement is OFF{% endif %}
+      </li>
+    {% else %}
+      <li><span class="bad">✘</span> {{ status.error }}</li>
+    {% endif %}
+  </ul>
+</section>
+
+{% if status.ok %}
+<section class="card">
+  <h2>Row counts</h2>
+  <table>
+    <thead><tr><th>Table</th><th>Rows</th></tr></thead>
+    <tbody>
+      {% for table, count in status.counts %}
+      <tr><td>{{ table }}</td><td>{{ count }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

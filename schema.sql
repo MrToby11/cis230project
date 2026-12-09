@@ -7,6 +7,8 @@
 --     an ID stores NULL as the key.
 --   * DROP TABLE IF EXISTS (children first) so the script can be re-run.
 --   * Added UNIQUE (tutor_id, subject_id) on Lesson and UNIQUE (subject_name, grade_level) on Subject.
+--   * Dropped Payment.student_id: it was a transitive dependency (payment -> session -> student).
+--     A payment's student is found through its Session. No session_status column (group decision).
 -- SQLite accepts the VARCHAR/DECIMAL/DATE/TIME type names but does not enforce lengths.
 -- Dates are stored as 'YYYY-MM-DD' text and times as 'HH:MM:SS' text.
 
@@ -76,13 +78,11 @@ CREATE TABLE Session (
 CREATE TABLE Payment (
     payment_id     INTEGER PRIMARY KEY AUTOINCREMENT,
     session_id     INT          NOT NULL UNIQUE,   -- 1:1 with Session
-    student_id     INT          NOT NULL,          -- redundant with Session.student_id (transitive); app sets it from the session
     payment_date   DATE,                           -- NULL while Pending
     amount         DECIMAL(8,2) NOT NULL,
     payment_type   VARCHAR(20),                    -- NULL while Pending
     payment_status VARCHAR(20)  NOT NULL,
     FOREIGN KEY (session_id) REFERENCES Session(session_id),
-    FOREIGN KEY (student_id) REFERENCES Student(student_id),
     CHECK (amount > 0),
     CHECK (payment_type IN ('Cash', 'Card', 'E-Transfer')),
     CHECK (payment_status IN ('Paid', 'Pending'))

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Sessions — EduConnect{% endblock %}
+{% block content %}
+<h1>Sessions</h1>
+<p class="page-actions"><a class="btn" href="{{ url_for('sessions.new') }}">Book a session</a></p>
+
+<section class="card">
+  <form method="get" class="filters">
+    <label>Student
+      <select name="student_id">
+        <option value="">All students</option>
+        {% for s in students %}
+        <option value="{{ s.student_id }}" {{ 'selected' if filters.student_id == s.student_id }}>{{ s.student_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tutor
+      <select name="tutor_id">
+        <option value="">All tutors</option>
+        {% for t in tutors %}
+        <option value="{{ t.tutor_id }}" {{ 'selected' if filters.tutor_id == t.tutor_id }}>{{ t.tutor_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>From <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+    <label>To <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+    <button type="submit" class="btn">Filter</button>
+    <a href="{{ url_for('sessions.list_sessions') }}">Clear</a>
+  </form>
+
+  {% if sessions %}
+  <p class="muted">{{ sessions|length }} session{{ 's' if sessions|length != 1 }}</p>
+  <table>
+    <thead><tr><th>#</th><th>Date</th><th>Time</th><th>Student</th><th>Tutor</th><th>Subject</th><th>Type</th><th>Location</th><th>Payment</th><th></th></tr></thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td>{{ s.session_id }}</td>
+        <td>{{ s.date }}</td>
+        <td>{{ s.start_time|hm }}–{{ s.end_time|hm }}</td>
+        <td><a href="{{ url_for('students.detail', student_id=s.student_id) }}">{{ s.student_name }}</a></td>
+        <td><a href="{{ url_for('tutors.detail', tutor_id=s.tutor_id) }}">{{ s.tutor_name }}</a></td>
+        <td>{{ s.subject_name }} {{ s.grade_level|grade }}</td>
+        <td>{{ s.session_type }}</td>
+        <td>{{ s.location }}</td>
+        <td>
+          {% if s.payment_id %}<a href="{{ url_for('payments.edit', payment_id=s.payment_id) }}">{{ s.payment_status }}</a>
+          {% else %}<a href="{{ url_for('payments.new', session_id=s.session_id) }}">Record payment</a>{% endif %}
+        </td>
+        <td class="actions"><a href="{{ url_for('sessions.edit', session_id=s.session_id) }}">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No sessions match.</p>
+  {% endif %}
+</section>
+{% endblock %}

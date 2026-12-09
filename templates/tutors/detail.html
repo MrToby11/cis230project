@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block title %}{{ tutor.tutor_name }} — EduConnect{% endblock %}
+{% block content %}
+<h1>{{ tutor.tutor_name }}</h1>
+<p class="page-actions">
+  <a class="btn" href="{{ url_for('sessions.list_sessions', tutor_id=tutor.tutor_id) }}">View sessions ({{ session_count }})</a>
+  <a class="btn btn-secondary" href="{{ url_for('tutors.edit', tutor_id=tutor.tutor_id) }}">Edit</a>
+  {{ delete_button(url_for('tutors.delete', tutor_id=tutor.tutor_id), tutor.tutor_name) }}
+</p>
+
+<section class="card">
+  <h2>Details</h2>
+  <dl class="details">
+    <dt>Tutor ID</dt><dd>{{ tutor.tutor_id }}</dd>
+    <dt>SIN</dt><dd>{{ tutor.SIN_number }}</dd>
+    <dt>Date of birth</dt><dd>{{ tutor.tutor_date_of_birth }}</dd>
+    <dt>Email</dt><dd>{{ tutor.tutor_email }}</dd>
+    <dt>Phone</dt><dd>{{ tutor.tutor_phone_number }}</dd>
+    <dt>Hourly rate</dt><dd>${{ tutor.hourly_rate|money }}</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Subjects offered</h2>
+  <table>
+    <thead><tr><th>Subject</th><th>Grade</th><th>Sessions booked</th><th></th></tr></thead>
+    <tbody>
+      {% for l in lessons %}
+      <tr>
+        <td>{{ l.subject_name }}</td>
+        <td>{{ l.grade_level|grade }}</td>
+        <td>{{ l.session_count }}</td>
+        <td class="actions">
+          {{ delete_button(url_for('tutors.delete_lesson', tutor_id=tutor.tutor_id, lesson_id=l.lesson_id),
+                           l.subject_name ~ ' ' ~ l.grade_level ~ ' from ' ~ tutor.tutor_name, 'Remove') }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if available %}
+  <form method="post" action="{{ url_for('tutors.add_lesson', tutor_id=tutor.tutor_id) }}" class="filters" style="margin-top: 1rem">
+    <label>Add a subject
+      <select name="subject_id" required>
+        <option value="">Choose…</option>
+        {% for s in available %}
+        <option value="{{ s.subject_id }}">{{ s.subject_name }} {{ s.grade_level|grade }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn">Add</button>
+  </form>
+  {% else %}
+  <p class="muted">This tutor already offers every subject.</p>
+  {% endif %}
+</section>
+{% endblock %}

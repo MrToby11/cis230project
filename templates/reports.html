@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Reports — EduConnect{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<p>Each report runs one of the Part 3 queries from <code>queries.sql</code> against the live database.</p>
+<ul>
+  {% for r in reports %}<li><a href="#q{{ r.number }}">Q{{ r.number }}. {{ r.title }}</a></li>{% endfor %}
+</ul>
+
+{% for r in reports %}
+<section class="card" id="q{{ r.number }}">
+  <h2>Q{{ r.number }}. {{ r.title }}</h2>
+  <p class="muted">{{ r.purpose }}</p>
+  {% if r.rows %}
+  <table>
+    <thead><tr>{% for c in r.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in r.rows %}
+      <tr>{% for value in row %}<td>{{ value|cell }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No rows: nothing in the database matches this query right now.</p>
+  {% endif %}
+  <details><summary>Show SQL</summary><pre>{{ r.sql }}</pre></details>
+</section>
+{% endfor %}
+{% endblock %}

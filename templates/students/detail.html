@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block title %}{{ student.student_name }} — EduConnect{% endblock %}
+{% block content %}
+<h1>{{ student.student_name }}</h1>
+<p class="page-actions">
+  <a class="btn" href="{{ url_for('sessions.new', student_id=student.student_id) }}">Book a session</a>
+  <a class="btn btn-secondary" href="{{ url_for('students.edit', student_id=student.student_id) }}">Edit</a>
+  {{ delete_button(url_for('students.delete', student_id=student.student_id), student.student_name) }}
+</p>
+
+<section class="card">
+  <h2>Details</h2>
+  <dl class="details">
+    <dt>Student ID</dt><dd>{{ student.student_id }}</dd>
+    <dt>Grade</dt><dd>{{ student.student_grade|grade }}</dd>
+    <dt>Date of birth</dt><dd>{{ student.student_date_of_birth }}</dd>
+    <dt>Email</dt><dd>{{ student.student_email }}</dd>
+    <dt>Phone</dt><dd>{{ student.student_phone_number }}</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Session history</h2>
+  {% if sessions %}
+  <p>{{ sessions|length }} session{{ 's' if sessions|length != 1 }} · paid ${{ total_paid|money }} · outstanding ${{ total_pending|money }}</p>
+  <table>
+    <thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Tutor</th><th>Type</th><th>Location</th><th>Amount</th><th>Payment</th><th></th></tr></thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td>{{ s.date }}</td>
+        <td>{{ s.start_time|hm }}–{{ s.end_time|hm }}</td>
+        <td>{{ s.subject_name }} {{ s.grade_level|grade }}</td>
+        <td>{{ s.tutor_name }}</td>
+        <td>{{ s.session_type }}</td>
+        <td>{{ s.location }}</td>
+        <td>{{ s.amount|money }}</td>
+        <td>
+          {% if s.payment_id %}<a href="{{ url_for('payments.edit', payment_id=s.payment_id) }}">{{ s.payment_status }}</a>
+          {% else %}<a href="{{ url_for('payments.new', session_id=s.session_id) }}">Record payment</a>{% endif %}
+        </td>
+        <td class="actions"><a href="{{ url_for('sessions.edit', session_id=s.session_id) }}">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No sessions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

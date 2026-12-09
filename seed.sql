@@ -1,6 +1,6 @@
 -- EduConnect sample data (SQLite dialect)
--- Taken unchanged from the groupmate's Part 2 script (project.sql); only column lists were added
--- so the inserts keep working if columns are added later. Run after schema.sql.
+-- Taken from the groupmate's Part 2 script (project.sql). Column lists were added, and the
+-- Payment rows no longer include student_id (the column was dropped; see schema.sql). Run after schema.sql.
 
 INSERT INTO Tutor (tutor_id, SIN_number, tutor_name, tutor_date_of_birth, tutor_email, tutor_phone_number, hourly_rate) VALUES
 (1, '000-000-001', 'Connor Smith', '1995-04-12', 'connor@example.com', '604-555-0101', 25.00),
@@ -77,24 +77,24 @@ INSERT INTO Session (session_id, lesson_id, student_id, session_type, location, 
 (19, 7, 1, 'Online', 'Zoom', '2026-12-07', '16:00:00', '17:00:00'),
 (20, 10, 3, 'In Person', 'Surrey Library', '2026-12-07', '17:00:00', '19:00:00');
 
-INSERT INTO Payment (payment_id, session_id, student_id, payment_date, amount, payment_type, payment_status) VALUES
-(1, 1, 1, '2026-12-01', 25.00, 'Card', 'Paid'),
-(2, 2, 2, '2026-12-01', 30.00, 'Cash', 'Paid'),
-(3, 3, 3, '2026-12-01', 35.00, 'E-Transfer', 'Paid'),
-(4, 4, 4, '2026-12-02', 28.00, 'Cash', 'Paid'),
-(5, 5, 5, '2026-12-02', 40.00, 'Card', 'Paid'),
-(6, 6, 6, '2026-12-02', 22.00, 'E-Transfer', 'Paid'),
-(7, 7, 7, '2026-12-03', 67.50, 'Card', 'Paid'),
-(8, 8, 8, '2026-12-03', 32.00, 'Card', 'Paid'),
-(9, 9, 9, '2026-12-03', 27.00, 'Cash', 'Paid'),
-(10, 10, 10, '2026-12-04', 24.00, 'E-Transfer', 'Paid'),
-(11, 11, 5, '2026-12-04', 25.00, 'Card', 'Paid'),
-(12, 12, 6, '2026-12-04', 30.00, 'Cash', 'Paid'),
-(13, 13, 4, '2026-12-05', 35.00, 'E-Transfer', 'Paid'),
-(14, 14, 2, '2026-12-05', 45.00, 'Card', 'Paid'),
-(15, 15, 7, '2026-12-05', 27.00, 'Cash', 'Paid'),
-(16, 16, 7, '2026-12-06', 50.00, 'Card', 'Paid'),
-(17, 17, 8, '2026-12-06', 45.00, 'Cash', 'Paid'),
-(18, 18, 10, NULL, 35.00, NULL, 'Pending'),
-(19, 19, 1, NULL, 45.00, NULL, 'Pending'),
-(20, 20, 3, NULL, 48.00, NULL, 'Pending');
+INSERT INTO Payment (payment_id, session_id, payment_date, amount, payment_type, payment_status) VALUES
+(1, 1, '2026-12-01', 25.00, 'Card', 'Paid'),
+(2, 2, '2026-12-01', 30.00, 'Cash', 'Paid'),
+(3, 3, '2026-12-01', 35.00, 'E-Transfer', 'Paid'),
+(4, 4, '2026-12-02', 28.00, 'Cash', 'Paid'),
+(5, 5, '2026-12-02', 40.00, 'Card', 'Paid'),
+(6, 6, '2026-12-02', 22.00, 'E-Transfer', 'Paid'),
+(7, 7, '2026-12-03', 67.50, 'Card', 'Paid'),
+(8, 8, '2026-12-03', 32.00, 'Card', 'Paid'),
+(9, 9, '2026-12-03', 27.00, 'Cash', 'Paid'),
+(10, 10, '2026-12-04', 24.00, 'E-Transfer', 'Paid'),
+(11, 11, '2026-12-04', 25.00, 'Card', 'Paid'),
+(12, 12, '2026-12-04', 30.00, 'Cash', 'Paid'),
+(13, 13, '2026-12-05', 35.00, 'E-Transfer', 'Paid'),
+(14, 14, '2026-12-05', 45.00, 'Card', 'Paid'),
+(15, 15, '2026-12-05', 27.00, 'Cash', 'Paid'),
+(16, 16, '2026-12-06', 50.00, 'Card', 'Paid'),
+(17, 17, '2026-12-06', 45.00, 'Cash', 'Paid'),
+(18, 18, NULL, 35.00, NULL, 'Pending'),
+(19, 19, NULL, 45.00, NULL, 'Pending'),
+(20, 20, NULL, 48.00, NULL, 'Pending');

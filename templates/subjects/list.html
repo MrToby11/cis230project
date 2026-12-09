@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import search_form, delete_button %}
+{% block title %}Subjects — EduConnect{% endblock %}
+{% block content %}
+<h1>Subjects</h1>
+<p class="page-actions"><a class="btn" href="{{ url_for('subjects.new') }}">Add subject</a></p>
+
+<section class="card">
+  {{ search_form(q, "Search by subject name") }}
+  {% if subjects %}
+  <table>
+    <thead><tr><th>Subject</th><th>Grade</th><th>Tutors offering</th><th>Lowest rate ($/h)</th><th>Highest rate ($/h)</th><th></th></tr></thead>
+    <tbody>
+      {% for s in subjects %}
+      <tr>
+        <td>{{ s.subject_name }}</td>
+        <td>{{ s.grade_level|grade }}</td>
+        <td>{{ s.tutors_offering }}</td>
+        <td>{{ s.lowest_rate|money }}</td>
+        <td>{{ s.highest_rate|money }}</td>
+        <td class="actions">
+          <a href="{{ url_for('subjects.edit', subject_id=s.subject_id) }}">Edit</a>
+          {{ delete_button(url_for('subjects.delete', subject_id=s.subject_id), s.subject_name ~ ' ' ~ s.grade_level) }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No subjects found.</p>
+  {% endif %}
+</section>
+{% endblock %}

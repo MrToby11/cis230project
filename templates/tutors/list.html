@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import search_form %}
+{% block title %}Tutors — EduConnect{% endblock %}
+{% block content %}
+<h1>Tutors</h1>
+<p class="page-actions"><a class="btn" href="{{ url_for('tutors.new') }}">Add tutor</a></p>
+
+<section class="card">
+  {{ search_form(q) }}
+  {% if tutors %}
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Rate ($/h)</th><th>Subjects</th><th>Sessions</th><th></th></tr></thead>
+    <tbody>
+      {% for t in tutors %}
+      <tr>
+        <td><a href="{{ url_for('tutors.detail', tutor_id=t.tutor_id) }}">{{ t.tutor_name }}</a></td>
+        <td>{{ t.tutor_email }}</td>
+        <td>{{ t.tutor_phone_number }}</td>
+        <td>{{ t.hourly_rate|money }}</td>
+        <td>{{ t.subject_count }}</td>
+        <td>{{ t.session_count }}</td>
+        <td class="actions"><a href="{{ url_for('tutors.edit', tutor_id=t.tutor_id) }}">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No tutors found.</p>
+  {% endif %}
+</section>
+{% endblock %}

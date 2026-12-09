@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import search_form %}
+{% block title %}Students — EduConnect{% endblock %}
+{% block content %}
+<h1>Students</h1>
+<p class="page-actions"><a class="btn" href="{{ url_for('students.new') }}">Add student</a></p>
+
+<section class="card">
+  {{ search_form(q, "Search by name or email") }}
+  {% if students %}
+  <table>
+    <thead><tr><th>Name</th><th>Grade</th><th>Email</th><th>Phone</th><th>Sessions</th><th></th></tr></thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td><a href="{{ url_for('students.detail', student_id=s.student_id) }}">{{ s.student_name }}</a></td>
+        <td>{{ s.student_grade|grade }}</td>
+        <td>{{ s.student_email }}</td>
+        <td>{{ s.student_phone_number }}</td>
+        <td>{{ s.session_count }}</td>
+        <td class="actions"><a href="{{ url_for('students.edit', student_id=s.student_id) }}">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No students found.</p>
+  {% endif %}
+</section>
+{% endblock %}

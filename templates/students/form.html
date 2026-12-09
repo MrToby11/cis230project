@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if student else 'Add' }} student — EduConnect{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' ~ student.student_name if student else 'Add a student' }}</h1>
+
+<form method="post" class="card form">
+  <label>Name
+    <input name="student_name" value="{{ form.get('student_name', '') }}" required maxlength="100">
+  </label>
+  <label>Grade
+    <select name="student_grade" required>
+      <option value="">Choose…</option>
+      {% for g in range(0, 13) %}
+      <option value="{{ g }}" {{ 'selected' if form.get('student_grade', '')|string == g|string }}>{{ 'Kindergarten' if g == 0 else 'Grade ' ~ g }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Date of birth
+    <input type="date" name="student_date_of_birth" value="{{ form.get('student_date_of_birth', '') }}" required>
+  </label>
+  <label>Email
+    <input type="email" name="student_email" value="{{ form.get('student_email', '') }}" required maxlength="100">
+  </label>
+  <label>Phone number
+    <input type="tel" name="student_phone_number" value="{{ form.get('student_phone_number', '') }}" required maxlength="15" placeholder="604-555-0123">
+  </label>
+  <p>
+    <button type="submit" class="btn">{{ 'Save changes' if student else 'Add student' }}</button>
+    <a href="{{ url_for('students.detail', student_id=student.student_id) if student else url_for('students.list_students') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

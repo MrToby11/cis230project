@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Book a session — EduConnect{% endblock %}
+{% block content %}
+<h1>Book a session</h1>
+
+<form method="get" class="card form">
+  <label>Student
+    <span class="hint">Choose the student first, so only tutors teaching at their grade level are offered.</span>
+    <select name="student_id" required>
+      <option value="">Choose…</option>
+      {% for s in students %}
+      <option value="{{ s.student_id }}">{{ s.student_name }} (grade {{ s.student_grade|grade }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <p>
+    <button type="submit" class="btn">Next</button>
+    <a href="{{ url_for('sessions.list_sessions') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

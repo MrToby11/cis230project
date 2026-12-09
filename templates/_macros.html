@@ -1,0 +1,18 @@
+{# Shared bits of markup. Import with: {% from "_macros.html" import delete_button, search_form %} #}
+
+{# A Delete button. Deletes always go through a POST form (never a plain link) and ask for confirmation. #}
+{% macro delete_button(action, what, label="Delete") -%}
+<form method="post" action="{{ action }}" class="inline"
+      onsubmit="return confirm({{ ('Delete ' ~ what ~ '? This cannot be undone.')|tojson|forceescape }});">
+  <button type="submit" class="btn btn-danger">{{ label }}</button>
+</form>
+{%- endmacro %}
+
+{# A search box that submits ?q=... back to the current list page. #}
+{% macro search_form(q, placeholder="Search by name") -%}
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ placeholder }}">
+  <button type="submit" class="btn">Search</button>
+  {% if q %}<a href="?">Clear</a>{% endif %}
+</form>
+{%- endmacro %}

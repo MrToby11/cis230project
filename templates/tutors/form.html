@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if tutor else 'Add' }} tutor — EduConnect{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' ~ tutor.tutor_name if tutor else 'Add a tutor' }}</h1>
+
+<form method="post" class="card form">
+  <label>Name
+    <input name="tutor_name" value="{{ form.get('tutor_name', '') }}" required maxlength="100">
+  </label>
+  <label>SIN
+    <input name="SIN_number" value="{{ form.get('SIN_number', '') }}" required pattern="\d{3}-\d{3}-\d{3}" placeholder="123-456-789">
+  </label>
+  <label>Date of birth
+    <input type="date" name="tutor_date_of_birth" value="{{ form.get('tutor_date_of_birth', '') }}" required>
+  </label>
+  <label>Email
+    <input type="email" name="tutor_email" value="{{ form.get('tutor_email', '') }}" required maxlength="100">
+  </label>
+  <label>Phone number
+    <input type="tel" name="tutor_phone_number" value="{{ form.get('tutor_phone_number', '') }}" required maxlength="15" placeholder="604-555-0123">
+  </label>
+  <label>Hourly rate ($)
+    <input type="number" name="hourly_rate" value="{{ form.get('hourly_rate', '') }}" required min="0.01" step="0.01">
+    {% if tutor %}<span class="hint">Changing the rate only affects payments recorded from now on.</span>{% endif %}
+  </label>
+  {% if not tutor %}
+  <label>First subject
+    <span class="hint">Every tutor must offer at least one subject. You can add more on the tutor's page.</span>
+    <select name="subject_id" required>
+      <option value="">Choose…</option>
+      {% for s in subjects %}
+      <option value="{{ s.subject_id }}" {{ 'selected' if form.get('subject_id', '')|string == s.subject_id|string }}>{{ s.subject_name }} {{ s.grade_level|grade }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <p>
+    <button type="submit" class="btn">{{ 'Save changes' if tutor else 'Add tutor' }}</button>
+    <a href="{{ url_for('tutors.detail', tutor_id=tutor.tutor_id) if tutor else url_for('tutors.list_tutors') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

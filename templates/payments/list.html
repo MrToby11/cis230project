@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block title %}Payments — EduConnect{% endblock %}
+{% block content %}
+<h1>{{ 'Outstanding payments' if status == 'Pending' else 'Payments' }}</h1>
+<p class="page-actions">
+  <a class="btn" href="{{ url_for('payments.new') }}">Record a payment</a>
+  {% if unpaid_count %}<span class="muted">{{ unpaid_count }} session{{ 's' if unpaid_count != 1 }} with no payment recorded yet.</span>{% endif %}
+</p>
+
+<section class="card">
+  <form method="get" class="filters">
+    <label>Status
+      <select name="status">
+        <option value="">All</option>
+        {% for s in ['Paid', 'Pending'] %}
+        <option value="{{ s }}" {{ 'selected' if status == s }}>{{ 'Pending (outstanding)' if s == 'Pending' else s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn">Filter</button>
+  </form>
+
+  {% if payments %}
+  <p>{{ payments|length }} payment{{ 's' if payments|length != 1 }} totalling ${{ total|money }}</p>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Session date</th><th>Student</th>
+        {% if status == 'Pending' %}<th>Email</th><th>Phone</th>{% endif %}
+        <th>Tutor</th><th>Subject</th><th>Amount</th><th>Status</th><th>Paid on</th><th>Method</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in payments %}
+      <tr>
+        <td>{{ p.payment_id }}</td>
+        <td>{{ p.session_date }}</td>
+        <td><a href="{{ url_for('students.detail', student_id=p.student_id) }}">{{ p.student_name }}</a></td>
+        {% if status == 'Pending' %}<td>{{ p.student_email }}</td><td>{{ p.student_phone_number }}</td>{% endif %}
+        <td>{{ p.tutor_name }}</td>
+        <td>{{ p.subject_name }} {{ p.grade_level|grade }}</td>
+        <td>{{ p.amount|money }}</td>
+        <td>{{ p.payment_status }}</td>
+        <td>{{ p.payment_date or '—' }}</td>
+        <td>{{ p.payment_type or '—' }}</td>
+        <td class="actions">
+          <a href="{{ url_for('payments.edit', payment_id=p.payment_id) }}">{{ 'Mark paid' if p.payment_status == 'Pending' else 'Edit' }}</a>
+          {{ delete_button(url_for('payments.delete', payment_id=p.payment_id), 'payment #' ~ p.payment_id) }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No payments match.</p>
+  {% endif %}
+</section>
+{% endblock %}

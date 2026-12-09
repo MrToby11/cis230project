@@ -5,6 +5,10 @@
 #   sudo cp deploy/comp230project.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now comp230project
+#
+# Flash messages need a SECRET_KEY. Put it in /etc/comp230project.env (root-owned, chmod 600):
+#   echo "SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_hex(32))')" | sudo tee /etc/comp230project.env
+#   sudo chmod 600 /etc/comp230project.env
 
 [Unit]
 Description=EduConnect Flask app (Gunicorn)
@@ -14,6 +18,7 @@ After=network.target
 User=comp230project
 Group=comp230project
 WorkingDirectory=/opt/comp230project
+EnvironmentFile=-/etc/comp230project.env
 ExecStart=/opt/comp230project/.venv/bin/gunicorn -w 2 -b 0.0.0.0:8000 app:app
 Restart=on-failure
 NoNewPrivileges=true

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block title %}{{ 'Edit session' if session else 'Book a session' }} — EduConnect{% endblock %}
+{% block content %}
+<h1>{{ 'Edit session #' ~ session.session_id if session else 'Book a session' }}</h1>
+<p>For <a href="{{ url_for('students.detail', student_id=student.student_id) }}">{{ student.student_name }}</a>
+   (grade {{ student.student_grade|grade }}).
+   {% if not session %}<a href="{{ url_for('sessions.new') }}">Choose a different student</a>{% endif %}</p>
+
+{% if session and payment %}
+<div class="flash success">This session has a {{ payment.payment_status|lower }} payment of ${{ payment.amount|money }}.
+  Changing the time or tutor here does not change that amount; <a href="{{ url_for('payments.edit', payment_id=payment.payment_id) }}">edit the payment</a> if needed.</div>
+{% endif %}
+
+{% if lessons %}
+<form method="post" class="card form">
+  {% if not session %}<input type="hidden" name="student_id" value="{{ student.student_id }}">{% endif %}
+  <label>Subject and tutor
+    <span class="hint">Only tutors teaching a subject at this student's grade are listed, cheapest first.</span>
+    <select name="lesson_id" required>
+      <option value="">Choose…</option>
+      {% for l in lessons %}
+      <option value="{{ l.lesson_id }}" {{ 'selected' if form.get('lesson_id', '')|string == l.lesson_id|string }}>
+        {{ l.subject_name }} {{ l.grade_level|grade }} with {{ l.tutor_name }} (${{ l.hourly_rate|money }}/h)
+      </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Session type
+    <select name="session_type" required>
+      {% for t in session_types %}
+      <option value="{{ t }}" {{ 'selected' if form.get('session_type', '') == t }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Location
+    <span class="hint">For online sessions, the video platform (e.g. Zoom).</span>
+    <input name="location" value="{{ form.get('location', '') }}" required maxlength="150" list="location-options">
+    <datalist id="location-options">
+      {% for loc in locations %}<option value="{{ loc }}">{% endfor %}
+    </datalist>
+  </label>
+  <label>Date
+    <input type="date" name="date" value="{{ form.get('date', '') }}" required>
+  </label>
+  <label>Start time
+    <input type="time" name="start_time" value="{{ form.get('start_time', '')|hm }}" required>
+  </label>
+  <label>End time
+    <input type="time" name="end_time" value="{{ form.get('end_time', '')|hm }}" required>
+  </label>
+  <p>
+    <button type="submit" class="btn">{{ 'Save changes' if session else 'Book session' }}</button>
+    <a href="{{ url_for('students.detail', student_id=student.student_id) }}">Cancel</a>
+  </p>
+</form>
+{% else %}
+<section class="card">
+  <p>No tutor offers a subject at grade {{ student.student_grade|grade }} yet.
+     <a href="{{ url_for('subjects.list_subjects') }}">Add a subject</a> and assign it to a tutor first.</p>
+</section>
+{% endif %}
+
+{% if session %}
+<p>{{ delete_button(url_for('sessions.delete', session_id=session.session_id), 'session #' ~ session.session_id, 'Delete session') }}</p>
+{% endif %}
+{% endblock %}
